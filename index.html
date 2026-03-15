@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#667eea">
+    <title>ShopManager - Telegram Mini App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app-wrapper">
+        <header class="header">
+            <div class="header-content">
+                <h1><i class="fas fa-store"></i> ShopManager</h1>
+                <button id="demo-btn" class="btn-icon" title="Загрузить демо-данные">
+                    <i class="fas fa-database"></i>
+                </button>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-button active" data-tab="products">
+                    <i class="fas fa-box"></i> Товары
+                </button>
+                <button class="tab-button" data-tab="categories">
+                    <i class="fas fa-tag"></i> Категории
+                </button>
+                <button class="tab-button" data-tab="search">
+                    <i class="fas fa-search"></i> Поиск
+                </button>
+            </nav>
+        </header>
+
+        <main class="main-content">
+            <!-- Вкладка Товары -->
+            <div id="products-tab" class="tab-content active">
+                <div class="section-header">
+                    <div class="title-block">
+                        <h2>Каталог товаров</h2>
+                        <button id="add-product-btn" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Добавить товар
+                        </button>
+                    </div>
+                    <div class="filters-block">
+                        <select id="sort-category" class="filter-select">
+                            <option value="">📋 Все категории</option>
+                        </select>
+                        <select id="sort-price" class="filter-select">
+                            <option value="">💰 Сортировка</option>
+                            <option value="asc">Цена: низкая → высокая</option>
+                            <option value="desc">Цена: высокая → низкая</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="empty-products" class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <p>Товаров не добавлено</p>
+                    <small>Нажми "Добавить товар" или загрузи демо-данные</small>
+                </div>
+                <div id="products-list" class="products-grid"></div>
+            </div>
+
+            <!-- Вкладка Категории -->
+            <div id="categories-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Управление категориями</h2>
+                    <button id="add-category-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Добавить категорию
+                    </button>
+                </div>
+                <div id="empty-categories" class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <p>Категории не добавлены</p>
+                </div>
+                <div id="categories-list" class="categories-grid"></div>
+            </div>
+
+            <!-- Вкладка Поиск -->
+            <div id="search-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Поиск товаров</h2>
+                </div>
+                <div class="search-block">
+                    <input type="text" id="search-input" class="search-input" 
+                           placeholder="Найти товар по названию или описанию...">
+                    <button id="search-btn" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Поиск
+                    </button>
+                </div>
+                <div id="search-results" class="products-grid"></div>
+            </div>
+        </main>
+
+        <!-- Модальное окно для просмотра товара -->
+        <div id="view-product-modal" class="modal">
+            <div class="modal-content modal-large">
+                <span class="close">&times;</span>
+                <div id="view-product-content"></div>
+            </div>
+        </div>
+
+        <!-- Модальное окно для добавления/редактирования товара -->
+        <div id="product-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modal-title">Добавить товар</h2>
+                <form id="product-form" class="product-form">
+                    <div class="form-group">
+                        <label for="product-name">Название товара *</label>
+                        <input type="text" id="product-name" required maxlength="100">
+                        <small class="char-count">0/100</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-description">Описание *</label>
+                        <textarea id="product-description" required maxlength="500"></textarea>
+                        <small class="char-count">0/500</small>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="product-price">Цена (₽) *</label>
+                            <input type="number" id="product-price" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="product-quantity">Кол-во в наличии *</label>
+                            <input type="number" id="product-quantity" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">Категория *</label>
+                        <select id="product-category" required>
+                            <option value="">Выберите категорию</option>
+                        </select>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Сохранить
+                        </button>
+                        <button type="button" class="btn btn-cancel" onclick="closeModal('#product-modal')">
+                            <i class="fas fa-times"></i> Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно для добавления категории -->
+        <div id="category-modal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Добавить категорию</h2>
+                <form id="category-form" class="category-form">
+                    <div class="form-group">
+                        <label for="category-name">Название категории *</label>
+                        <input type="text" id="category-name" required maxlength="50">
+                        <small class="char-count">0/50</small>
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Создать
+                        </button>
+                        <button type="button" class="btn btn-cancel" onclick="closeModal('#category-modal')">
+                            <i class="fas fa-times"></i> Отмена
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно для подтверждения удаления -->
+        <div id="confirm-modal" class="modal">
+            <div class="modal-content modal-small">
+                <h2><i class="fas fa-exclamation-triangle"></i> Подтверждение</h2>
+                <p id="confirm-message"></p>
+                <div class="form-buttons">
+                    <button type="button" class="btn btn-danger" id="confirm-btn">
+                        <i class="fas fa-trash"></i> Удалить
+                    </button>
+                    <button type="button" class="btn btn-cancel" onclick="closeModal('#confirm-modal')">
+                        <i class="fas fa-times"></i> Отмена
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification" class="notification"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
